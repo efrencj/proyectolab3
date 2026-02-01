@@ -95,7 +95,7 @@ public class Holding {
     }
 
     /**
-     * Sells shares of this stock using the FIFO (First-In-First-Out) accounting method.
+     * Sells shares of this stock using the portfolio's configured lot selection policy.
      * 
      * <p>This method:</p>
      * <ol>
@@ -110,14 +110,14 @@ public class Holding {
      * @return A SellResult containing proceeds, cost basis, and profit information
      * @throws ConflictQuantityException if there are not enough shares to sell
      */
-    public SellResult sell(int quantity, BigDecimal sellPrice) {
+    public SellResult sell(int quantity, BigDecimal sellPrice, LotSelectionPolicy policy) {
         if (getTotalShares() < quantity)
             throw new ConflictQuantityException("Not enough shares to sell. Available: " + getTotalShares() + ", Requested: " + quantity);
 
         int remainingToSell = quantity;
         BigDecimal costBasis = BigDecimal.ZERO;
 
-        for (var lot : lots) {
+        for (var lot : policy.strategy().orderLots(lots)) {
             if (remainingToSell <= 0) break;
 
             int sharesSoldFromLot = Math.min(lot.getRemaining(), remainingToSell);
@@ -133,8 +133,19 @@ public class Holding {
 
         BigDecimal proceeds = sellPrice.multiply(BigDecimal.valueOf(quantity));
         BigDecimal profit = proceeds.subtract(costBasis);
-        
+
         return new SellResult(proceeds, costBasis, profit);
+    }
+
+    /**
+     * Backwards-compatible sell method defaulting to FIFO.
+     *
+     * @param quantity The number of shares to sell
+     * @param sellPrice The current market price per share
+     * @return A SellResult containing proceeds, cost basis, and profit information
+     */
+    public SellResult sell(int quantity, BigDecimal sellPrice) {
+        return sell(quantity, sellPrice, LotSelectionPolicy.FIFO);
     }
     
     /**

@@ -6,6 +6,7 @@ import cat.gencat.agaur.hexastock.application.port.in.PortfolioManagementUseCase
 import cat.gencat.agaur.hexastock.application.port.in.PortfolioStockOperationsUseCase;
 import cat.gencat.agaur.hexastock.application.port.in.ReportingUseCase;
 import cat.gencat.agaur.hexastock.application.port.in.TransactionUseCase;
+import cat.gencat.agaur.hexastock.application.model.LotSelectionPolicy;
 import cat.gencat.agaur.hexastock.application.model.Money;
 import cat.gencat.agaur.hexastock.application.model.Portfolio;
 import cat.gencat.agaur.hexastock.application.model.SellResult;
@@ -76,7 +77,8 @@ public class PortfolioRestController {
      */
     @PostMapping
     public ResponseEntity<Portfolio> createPortfolio(@RequestBody CreatePortfolioDTO request) {
-        Portfolio portfolio = portfolioManagementUseCase.createPortfolio(request.ownerName());
+        LotSelectionPolicy policy = LotSelectionPolicy.from(request.lotSelectionPolicy());
+        Portfolio portfolio = portfolioManagementUseCase.createPortfolio(request.ownerName(), policy);
         return new ResponseEntity<>(portfolio, HttpStatus.CREATED);
     }
     

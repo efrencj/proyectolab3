@@ -1,6 +1,7 @@
 package cat.gencat.agaur.hexastock.adapter.out.persistence.jpa.mapper;
 
 import cat.gencat.agaur.hexastock.adapter.out.persistence.jpa.entity.PortfolioJpaEntity;
+import cat.gencat.agaur.hexastock.application.model.LotSelectionPolicy;
 import cat.gencat.agaur.hexastock.application.model.Portfolio;
 
 import java.util.stream.Collectors;
@@ -38,7 +39,13 @@ public class PortfolioMapper {
      * @return The corresponding Portfolio domain object
      */
     public static Portfolio toModelEntity(PortfolioJpaEntity jpaEntity) {
-        Portfolio portfolio = new Portfolio(jpaEntity.getId(), jpaEntity.getOwnerName(), jpaEntity.getBalance(), jpaEntity.getCreatedAt());
+        Portfolio portfolio = new Portfolio(
+            jpaEntity.getId(),
+            jpaEntity.getOwnerName(),
+            jpaEntity.getBalance(),
+            jpaEntity.getCreatedAt(),
+            LotSelectionPolicy.from(jpaEntity.getLotSelectionPolicy())
+        );
 
         for(var holdingJpaEntity: jpaEntity.getHoldings())
             portfolio.addHolding(HoldingMapper.toModelEntity(holdingJpaEntity));
@@ -60,7 +67,13 @@ public class PortfolioMapper {
      * @return The corresponding JPA entity
      */
     public static PortfolioJpaEntity toJpaEntity(Portfolio entity) {
-        PortfolioJpaEntity portfolioJpaEntity = new PortfolioJpaEntity(entity.getId(), entity.getOwnerName(), entity.getBalance(), entity.getCreatedAt());
+        PortfolioJpaEntity portfolioJpaEntity = new PortfolioJpaEntity(
+            entity.getId(),
+            entity.getOwnerName(),
+            entity.getBalance(),
+            entity.getCreatedAt(),
+            entity.getLotSelectionPolicy().name()
+        );
 
         portfolioJpaEntity.setHoldings(entity.getHoldings().stream().map(HoldingMapper::toJpaEntity).collect(Collectors.toSet()));
 

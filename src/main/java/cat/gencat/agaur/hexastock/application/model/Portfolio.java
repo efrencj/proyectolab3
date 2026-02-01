@@ -56,12 +56,19 @@ public class Portfolio {
     private LocalDateTime createdAt;
 
     /**
+     * Lot selection policy used when selling shares.
+     */
+    private final LotSelectionPolicy lotSelectionPolicy;
+
+    /**
      * Map of all stock holdings in this portfolio, indexed by ticker symbol.
      * Each Holding represents ownership of a particular stock.
      */
     private final Map<Ticker, Holding> holdings = new HashMap<>();
 
-    protected Portfolio() {}
+    protected Portfolio() {
+        this.lotSelectionPolicy = LotSelectionPolicy.FIFO;
+    }
     
     /**
      * Constructs a Portfolio with the specified attributes.
@@ -71,11 +78,12 @@ public class Portfolio {
      * @param balance The initial cash balance
      * @param createdAt The creation timestamp
      */
-    public Portfolio(String id, String ownerName, BigDecimal balance, LocalDateTime createdAt) {
+    public Portfolio(String id, String ownerName, BigDecimal balance, LocalDateTime createdAt, LotSelectionPolicy lotSelectionPolicy) {
         this.id = id;
         this.ownerName = ownerName;
         this.balance = balance;
         this.createdAt = createdAt;
+        this.lotSelectionPolicy = lotSelectionPolicy == null ? LotSelectionPolicy.FIFO : lotSelectionPolicy;
     }
 
     /**
@@ -85,7 +93,18 @@ public class Portfolio {
      * @return A new Portfolio instance with zero balance and current timestamp
      */
     public static Portfolio create(String ownerName) {
-        return new Portfolio(UUID.randomUUID().toString(), ownerName, BigDecimal.ZERO, LocalDateTime.now());
+        return create(ownerName, LotSelectionPolicy.FIFO);
+    }
+
+    /**
+     * Factory method to create a new Portfolio instance with a policy.
+     *
+     * @param ownerName The name of the portfolio owner
+     * @param lotSelectionPolicy The lot selection policy for the portfolio
+     * @return A new Portfolio instance with zero balance and current timestamp
+     */
+    public static Portfolio create(String ownerName, LotSelectionPolicy lotSelectionPolicy) {
+        return new Portfolio(UUID.randomUUID().toString(), ownerName, BigDecimal.ZERO, LocalDateTime.now(), lotSelectionPolicy);
     }
 
     /**
@@ -192,9 +211,9 @@ public class Portfolio {
 
         Holding holding = holdings.get(ticker);
 
-        SellResult result = holding.sell(quantity, price);
+        SellResult result = holding.sell(quantity, price, lotSelectionPolicy);
         balance = balance.add(result.proceeds());
-        
+
         return result;
     }
 
@@ -242,6 +261,15 @@ public class Portfolio {
      */
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    /**
+     * Gets the lot selection policy for the portfolio.
+     *
+     * @return The lot selection policy
+     */
+    public LotSelectionPolicy getLotSelectionPolicy() {
+        return lotSelectionPolicy;
     }
     
     /**
