@@ -8,14 +8,16 @@ public record PortfolioResponseDTO(
     String id,
     String ownerName,
     BigDecimal balance,
-    LocalDateTime createdAt
+    LocalDateTime createdAt,
+    String lotSelectionPolicy
 ) {
     public static PortfolioResponseDTO from(Portfolio p) {
         return new PortfolioResponseDTO(
             p.getId(),
             p.getOwnerName(),
             p.getBalance(),
-            p.getCreatedAt()
+            p.getCreatedAt(),
+            p.getLotSelectionPolicy().name()
         );
     }
 }

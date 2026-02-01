@@ -27,5 +27,5 @@ package cat.gencat.agaur.hexastock.adapter.in.webmodel;
  * <p>As a record, this class is immutable and provides built-in value semantics,
  * making it ideal for request DTOs that should not be modified after creation.</p>
  */
-public record CreatePortfolioDTO(String ownerName) {
+public record CreatePortfolioDTO(String ownerName, String lotSelectionPolicy) {
 }

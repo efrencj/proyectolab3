@@ -1,6 +1,7 @@
 package cat.gencat.agaur.hexastock.application.service;
 
 import cat.gencat.agaur.hexastock.application.model.exception.InsufficientFundsException;
+import cat.gencat.agaur.hexastock.application.model.LotSelectionPolicy;
 import cat.gencat.agaur.hexastock.application.port.in.PortfolioManagementUseCase;
 import cat.gencat.agaur.hexastock.application.model.exception.InvalidAmountException;
 import cat.gencat.agaur.hexastock.application.model.exception.PortfolioNotFoundException;
@@ -73,8 +74,8 @@ public class PortfolioManagementService implements PortfolioManagementUseCase {
      * @return The newly created Portfolio
      */
     @Override
-    public Portfolio createPortfolio(String ownerName) {
-        Portfolio portfolio = Portfolio.create(ownerName);
+    public Portfolio createPortfolio(String ownerName, LotSelectionPolicy lotSelectionPolicy) {
+        Portfolio portfolio = Portfolio.create(ownerName, lotSelectionPolicy);
         portfolioPort.createPortfolio(portfolio);
         return portfolio;
     }

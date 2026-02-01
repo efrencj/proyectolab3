@@ -52,6 +52,11 @@ public class PortfolioJpaEntity {
     private LocalDateTime createdAt;
 
     /**
+     * Lot selection policy stored as a string.
+     */
+    private String lotSelectionPolicy;
+
+    /**
      * The collection of stock holdings in this portfolio.
      * 
      * <p>This establishes a one-to-many relationship with HoldingJpaEntity, where
@@ -76,11 +81,12 @@ public class PortfolioJpaEntity {
      * @param balance The initial cash balance
      * @param createdAt The timestamp when the portfolio was created
      */
-    public PortfolioJpaEntity(String id, String ownerName, BigDecimal balance, LocalDateTime createdAt) {
+    public PortfolioJpaEntity(String id, String ownerName, BigDecimal balance, LocalDateTime createdAt, String lotSelectionPolicy) {
         this.id = id;
         this.ownerName = ownerName;
         this.balance = balance;
         this.createdAt = createdAt;
+        this.lotSelectionPolicy = lotSelectionPolicy;
     }
 
     // Getters
@@ -118,6 +124,15 @@ public class PortfolioJpaEntity {
      */
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    /**
+     * Returns the lot selection policy for this portfolio.
+     *
+     * @return The lot selection policy
+     */
+    public String getLotSelectionPolicy() {
+        return lotSelectionPolicy;
     }
     
     /**
