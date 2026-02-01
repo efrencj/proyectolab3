@@ -1,6 +1,7 @@
 package cat.gencat.agaur.hexastock.application.port.in;
 
 import cat.gencat.agaur.hexastock.application.model.exception.InsufficientFundsException;
+import cat.gencat.agaur.hexastock.application.model.LotSelectionPolicy;
 import cat.gencat.agaur.hexastock.application.model.Money;
 import cat.gencat.agaur.hexastock.application.model.Portfolio;
 import cat.gencat.agaur.hexastock.application.model.exception.InvalidAmountException;
@@ -31,7 +32,18 @@ public interface PortfolioManagementUseCase {
      * @param ownerName The name of the portfolio owner
      * @return The newly created Portfolio domain object
      */
-    Portfolio createPortfolio(String ownerName);
+    default Portfolio createPortfolio(String ownerName) {
+        return createPortfolio(ownerName, LotSelectionPolicy.FIFO);
+    }
+
+    /**
+     * Creates a new portfolio for the specified owner and lot selection policy.
+     *
+     * @param ownerName The name of the portfolio owner
+     * @param lotSelectionPolicy The lot selection policy to use
+     * @return The newly created Portfolio domain object
+     */
+    Portfolio createPortfolio(String ownerName, LotSelectionPolicy lotSelectionPolicy);
     
     /**
      * Retrieves a portfolio by its unique identifier.
